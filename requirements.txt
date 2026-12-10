@@ -1,4 +1,5 @@
-dbt-snowflake>=1.9
+dbt-core~=1.12.0
+dbt-snowflake~=1.12.0
 snowflake-connector-python[pandas]>=3.12
 cryptography>=42
 pandas>=2.0
