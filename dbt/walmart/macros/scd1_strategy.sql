@@ -4,8 +4,9 @@
   {{ return('merge' if target.type == 'snowflake' else 'delete+insert') }}
 {%- endmacro %}
 
+{# Current time in UTC, so dimension and snapshot timestamps line up. #}
 {% macro now_ts() -%}
-  cast(current_timestamp as timestamp)
+  {%- if target.type == 'snowflake' -%}sysdate(){%- else -%}cast(current_timestamp as timestamp){%- endif -%}
 {%- endmacro %}
 
 {# 2010-02-05 -> 20100205. Readable, sortable, and the same on every run. #}

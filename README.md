@@ -1,0 +1,59 @@
+# Walmart Sales Analysis — S3 → Snowflake → dbt → Python
+
+End-to-end BI project from Data Engineer Academy. Three CSV files land in **AWS S3**, load into
+**Snowflake** with `COPY INTO`, get modelled by **dbt** into two SCD1 dimensions and an SCD2
+fact table, and feed **10 Python reports**.
+
+```
+Google Drive ──► S3 raw/<table>/load_date=YYYYMMDD/ ──COPY INTO──► BRONZE (exact copies)
+                                                                       │ dbt
+                                     SILVER: stg_* views, int_walmart_fact, walmart_fact_snapshot (SCD2)
+                                                                       │ dbt
+              GOLD: walmart_date_dim (SCD1) · walmart_store_dim (SCD1) · walmart_fact_table (SCD2)
+                                                                       │
+                                               reports/walmart_reports.py ──► 10 PNGs + HTML
+```
+
+## Run it (AWS CloudShell, ~30 minutes)
+
+You need an AWS account and a Snowflake account (a free trial on AWS us-east-1 works).
+
+```bash
+git clone https://github.com/adamzbey/walmart-sales-analysis && cd walmart-sales-analysis/scripts
+bash 01_setup_s3.sh          # bucket + the 3 CSVs from Drive into s3://…/raw/
+bash 02_setup_access.sh      # IAM role + RSA key pair; prints SQL to paste into Snowsight
+#   → paste the printed SQL into a Snowsight worksheet as ACCOUNTADMIN, Run All,
+#     and copy the SF_ACCOUNT value from the last result
+export SF_ACCOUNT=<orgname-accountname>
+bash 03_load_bronze.sh       # trust handshake + COPY INTO bronze (421,570 / 45 / 8,190 rows)
+bash 04_dbt_build.sh         # dbt build: 4 views, 2 SCD1 dims, SCD2 snapshot, fact, 17 tests
+bash 05_scd_demo.sh          # second, corrected drop → proves SCD1 overwrite + SCD2 versions
+bash 06_reports.sh           # 10 reports → reports/walmart_reports.zip
+bash cleanup.sh              # delete AWS resources; prints SQL to drop the Snowflake side
+```
+
+No cloud? `bash scripts/local_test.sh` runs the same dbt models on DuckDB (put the 3 CSVs in `data/`).
+
+## The model
+
+| Table | Grain | Type | Key |
+|---|---|---|---|
+| `GOLD.WALMART_DATE_DIM` | week-ending date (182) | SCD1 upsert | `date_id` = YYYYMMDD |
+| `GOLD.WALMART_STORE_DIM` | store × department (3,331) | SCD1 upsert | `store_id`, `dept_id` |
+| `GOLD.WALMART_FACT_TABLE` | store × department × week (421,570 current) | SCD2 | `store_id`, `dept_id`, `date_id` + `vrsn_start_date` |
+
+* **SCD1**: incremental models that send only new or changed rows; Snowflake `MERGE` overwrites in place.
+  `insert_date` keeps the first-load time, `update_date` moves.
+* **SCD2**: `dbt snapshot` (check strategy on every measure) keeps each version; the fact table exposes
+  `vrsn_start_date`, `vrsn_end_date` (9999-12-31 = current) and `is_current`.
+* **Tests**: keys unique/not null, accepted values, date FK, one current version per key, versions don't
+  overlap, current sales reconcile to bronze to the cent.
+
+## Repo map
+
+```
+scripts/   numbered setup scripts, sf.py (Snowflake runner), make_changes.py (SCD demo drop)
+sql/       00 admin setup (Snowsight), 01 bronze load, 02–03 checks, 99 cleanup
+dbt/       dbt project (profiles.yml has snowflake + local duckdb targets)
+reports/   walmart_reports.py — the 10 required reports
+```

@@ -30,6 +30,8 @@ def connect():
         role=os.environ["SF_ROLE"],
         warehouse=os.environ["SF_WAREHOUSE"],
         database=os.environ["SF_DATABASE"],
+        session_parameters={"TIMEZONE": "UTC"},
+        server_session_keep_alive=False,
     )
 
 
@@ -37,11 +39,18 @@ def render(sql: str) -> str:
     return re.sub(r"\{\{(\w+)\}\}", lambda m: os.environ[m.group(1)], sql)
 
 
+COPY_COLS = ("file", "status", "rows_loaded", "errors_seen")
+
+
 def show(cur, max_rows=40):
     if cur.description is None:
         return
     cols = [c[0] for c in cur.description]
     rows = cur.fetchmany(max_rows)
+    if "rows_parsed" in cols:  # COPY INTO result: keep it to one readable line per file
+        keep = [cols.index(c) for c in COPY_COLS]
+        cols = list(COPY_COLS)
+        rows = [[r[i] for i in keep] for r in rows]
     if not rows:
         print("   (no rows)")
         return

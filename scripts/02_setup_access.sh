@@ -33,7 +33,9 @@ if [ ! -f "$SF_KEY_PATH" ]; then
   chmod 600 "$SF_KEY_PATH"
 fi
 PUB=$(openssl rsa -in "$SF_KEY_PATH" -pubout 2>/dev/null | grep -v "PUBLIC KEY" | tr -d '\n')
+FP=$(openssl rsa -in "$SF_KEY_PATH" -pubout -outform DER 2>/dev/null | openssl dgst -sha256 -binary | openssl enc -base64)
 echo "   private key: $SF_KEY_PATH (never leaves CloudShell)"
+echo "   fingerprint: SHA256:$FP  (DESC USER WALMART_SVC should show the same RSA_PUBLIC_KEY_FP)"
 
 OUT="$REPO_DIR/sql/00_admin_setup.generated.sql"
 sed -e "s|__ROLE_ARN__|$ROLE_ARN|g" -e "s|__BUCKET__|$BUCKET|g" -e "s|__PUBLIC_KEY__|$PUB|g" \
