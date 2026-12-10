@@ -37,9 +37,12 @@ CREATE STORAGE INTEGRATION IF NOT EXISTS WALMART_S3_INT
   STORAGE_ALLOWED_LOCATIONS = ('s3://__BUCKET__/');
 GRANT USAGE ON INTEGRATION WALMART_S3_INT TO ROLE WALMART_ROLE;
 
--- 5. Copy STORAGE_AWS_IAM_USER_ARN and STORAGE_AWS_EXTERNAL_ID from this result
+-- 5. RSA_PUBLIC_KEY_FP here should match the fingerprint script 02 printed
+DESC USER WALMART_SVC;
+
+-- 6. Copy STORAGE_AWS_IAM_USER_ARN and STORAGE_AWS_EXTERNAL_ID from this result
 --    (script 03 reads them automatically; this is just so you can see them)
 DESC INTEGRATION WALMART_S3_INT;
 
--- 6. Your account identifier for config (SF_ACCOUNT)
+-- 7. Your account identifier for config (SF_ACCOUNT)
 SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME() AS SF_ACCOUNT;
