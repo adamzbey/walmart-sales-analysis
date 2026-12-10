@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")"; source config.sh
 
 echo "== python packages (Snowflake connector, dbt, charts)"
-pip install --quiet --user -r "$REPO_DIR/requirements.txt" 2>&1 | grep -v -i "warning" || true
+python3 -m pip install --quiet --disable-pip-version-check -r "$REPO_DIR/requirements.txt"
+python3 -c 'import snowflake.connector, dbt.version; print("   dbt", dbt.version.__version__, "+ Snowflake connector ready")'
 
 echo "== IAM role $ROLE_NAME"
 # Temporary trust policy: our own account. Script 03 swaps in Snowflake's user + external id.

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO_DIR="$(cd .. && pwd)"
-pip install --quiet dbt-duckdb duckdb pandas matplotlib
+python3 -m pip install --quiet dbt-duckdb duckdb pandas matplotlib
 export DBT_TARGET=local DBT_PROFILES_DIR="$REPO_DIR/dbt" LOCAL_DB="$REPO_DIR/data/local.duckdb"
 [ -f "$REPO_DIR/data/department.csv" ] || { echo "Put department.csv, stores.csv, fact.csv in data/ first"; exit 1; }
 rm -f "$LOCAL_DB"
