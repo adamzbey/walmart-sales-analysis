@@ -22,6 +22,7 @@ export DRIVE_FILES="13_RBtW9XOv2UeECxNpywmRkohO7lJio- department.csv
 1CNZs_Dqtyk36br7fXLx4xjLhqTC0f079 stores.csv
 1cwwWDQbywjJFr7K3jF29w9Cy1H2NV3qa fact.csv"
 
+export PYTHONWARNINGS="ignore::FutureWarning"   # quiet a Snowflake connector notice
 export LOAD_DATE="${LOAD_DATE:-$(date +%Y%m%d)}"
 export REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DBT_PROFILES_DIR="$REPO_DIR/dbt"

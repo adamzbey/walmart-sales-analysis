@@ -6,6 +6,8 @@ cd "$(dirname "$0")"; source config.sh
 
 echo "== python packages (Snowflake connector, dbt, charts)"
 python3 -m pip install --quiet --disable-pip-version-check -r "$REPO_DIR/requirements.txt"
+# dbt 1.13 betas pull in dbt-state, which asks for a browser login on every run. Not needed here.
+python3 -m pip uninstall --quiet -y dbt-state 2>/dev/null || true
 python3 -c 'import snowflake.connector, dbt.version; print("   dbt", dbt.version.__version__, "+ Snowflake connector ready")'
 
 echo "== IAM role $ROLE_NAME"
