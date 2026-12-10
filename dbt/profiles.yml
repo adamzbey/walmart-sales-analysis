@@ -1,0 +1,20 @@
+# dbt connection settings. `snowflake` is the real target; `local` runs the same
+# models on DuckDB against the CSVs so you can test without a Snowflake account.
+walmart:
+  target: "{{ env_var('DBT_TARGET', 'snowflake') }}"
+  outputs:
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SF_ACCOUNT') }}"
+      user: "{{ env_var('SF_USER', 'WALMART_SVC') }}"
+      private_key_path: "{{ env_var('SF_KEY_PATH') }}"
+      role: "{{ env_var('SF_ROLE', 'WALMART_ROLE') }}"
+      warehouse: "{{ env_var('SF_WAREHOUSE', 'WALMART_WH') }}"
+      database: "{{ env_var('SF_DATABASE', 'WALMART_DB') }}"
+      schema: SILVER
+      threads: 4
+    local:
+      type: duckdb
+      path: "{{ env_var('LOCAL_DB', '../data/local.duckdb') }}"
+      schema: silver
+      threads: 1

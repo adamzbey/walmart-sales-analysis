@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: bronze
+    database: "{{ target.database }}"
+    schema: "{{ 'BRONZE' if target.type == 'snowflake' else 'bronze' }}"
+    description: Exact copies of the CSV files dropped in S3, loaded with COPY INTO.
+    tables:
+      - name: raw_department
+        description: department.csv - weekly sales per store, department and week (421,570 rows).
+      - name: raw_stores
+        description: stores.csv - type (A/B/C) and square footage of the 45 stores.
+      - name: raw_fact
+        description: fact.csv - weekly store context (temperature, fuel, CPI, markdowns) per store and week.

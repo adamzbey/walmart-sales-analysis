@@ -1,0 +1,19 @@
+name: walmart
+version: "1.0.0"
+config-version: 2
+profile: walmart
+
+model-paths: ["walmart/models"]
+snapshot-paths: ["walmart/snapshots"]
+macro-paths: ["walmart/macros"]
+test-paths: ["walmart/tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  walmart:
+    staging:
+      +schema: silver
+      +materialized: view
+    marts:
+      +schema: gold
