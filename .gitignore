@@ -1,0 +1,11 @@
+data/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+sql/00_admin_setup.generated.sql
+reports/output/
+reports/*.zip
+*.p8
+__pycache__/
+.DS_Store

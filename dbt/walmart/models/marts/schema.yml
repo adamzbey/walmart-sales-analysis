@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: walmart_date_dim
+    description: SCD1 date dimension - one row per week-ending date with its holiday flag.
+    columns:
+      - name: date_id
+        description: Surrogate key, YYYYMMDD.
+        data_tests: [unique, not_null]
+      - name: store_date
+        data_tests: [unique, not_null]
+      - name: isholiday
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['TRUE', 'FALSE']}
+
+  - name: walmart_store_dim
+    description: SCD1 store dimension - one row per store and department.
+    data_tests:
+      - dbt_utils_free_unique_combination:
+          arguments: {columns: [store_id, dept_id]}
+    columns:
+      - name: store_id
+        data_tests: [not_null]
+      - name: dept_id
+        data_tests: [not_null]
+      - name: store_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['A', 'B', 'C']}
+
+  - name: walmart_fact_table
+    description: SCD2 fact - weekly sales and store context per store, department and week, all versions.
+    columns:
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('walmart_date_dim'), field: date_id}
+      - name: store_id
+        data_tests: [not_null]
+      - name: vrsn_start_date
+        data_tests: [not_null]

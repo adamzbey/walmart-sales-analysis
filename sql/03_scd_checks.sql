@@ -1,0 +1,19 @@
+-- Evidence for SCD1 and SCD2 after the second load (script 05).
+USE SCHEMA WALMART_DB.GOLD;
+
+-- SCD1: store 30 is now type B. Row overwritten in place; insert_date is the
+-- first load, update_date is this load. No history kept.
+SELECT STORE_ID, DEPT_ID, STORE_TYPE, INSERT_DATE, UPDATE_DATE
+FROM WALMART_STORE_DIM WHERE STORE_ID = 30 ORDER BY DEPT_ID LIMIT 3;
+
+-- SCD2: how many versions exist now
+SELECT COUNT(*) AS ALL_VERSIONS, COUNT_IF(IS_CURRENT) AS CURRENT_VERSIONS,
+       COUNT_IF(NOT IS_CURRENT) AS CLOSED_VERSIONS
+FROM WALMART_FACT_TABLE;
+
+-- SCD2: the corrected rows, old version closed, new version open-ended
+SELECT STORE_ID, DEPT_ID, DATE_ID, STORE_WEEKLY_SALES, CPI,
+       VRSN_START_DATE, VRSN_END_DATE, IS_CURRENT
+FROM WALMART_FACT_TABLE
+WHERE (STORE_ID, DEPT_ID, DATE_ID) IN ((1, 1, 20121026), (20, 92, 20121026), (45, 98, 20121026))
+ORDER BY STORE_ID, DEPT_ID, VRSN_START_DATE;
