@@ -13,6 +13,8 @@ walmart:
       database: "{{ env_var('SF_DATABASE', 'WALMART_DB') }}"
       schema: SILVER
       threads: 4
+      query_tag: walmart_dbt
+      reuse_connections: true
     local:
       type: duckdb
       path: "{{ env_var('LOCAL_DB', '../data/local.duckdb') }}"

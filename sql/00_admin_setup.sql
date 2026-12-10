@@ -1,6 +1,6 @@
 -- Run ONCE in a Snowsight worksheet as ACCOUNTADMIN.
--- scripts/02_setup_access.sh fills in __ROLE_ARN__, __BUCKET__ and __PUBLIC_KEY__
--- and writes the result to sql/00_admin_setup.generated.sql. Paste that file, not this one.
+-- scripts/02_setup_access.sh fills in the IAM role, bucket and public key below and
+-- writes the result to sql/00_admin_setup.generated.sql. Paste that file, not this one.
 USE ROLE ACCOUNTADMIN;
 
 -- 1. Compute: the smallest warehouse, paused after 60 s idle
@@ -24,8 +24,7 @@ CREATE USER IF NOT EXISTS WALMART_SVC
   TYPE = SERVICE
   DEFAULT_ROLE = WALMART_ROLE
   DEFAULT_WAREHOUSE = WALMART_WH
-  DEFAULT_NAMESPACE = WALMART_DB.BRONZE
-  RSA_PUBLIC_KEY = '__PUBLIC_KEY__';
+  DEFAULT_NAMESPACE = WALMART_DB.BRONZE;
 ALTER USER WALMART_SVC SET RSA_PUBLIC_KEY = '__PUBLIC_KEY__';
 GRANT ROLE WALMART_ROLE TO USER WALMART_SVC;
 
@@ -41,3 +40,6 @@ GRANT USAGE ON INTEGRATION WALMART_S3_INT TO ROLE WALMART_ROLE;
 -- 5. Copy STORAGE_AWS_IAM_USER_ARN and STORAGE_AWS_EXTERNAL_ID from this result
 --    (script 03 reads them automatically; this is just so you can see them)
 DESC INTEGRATION WALMART_S3_INT;
+
+-- 6. Your account identifier for config (SF_ACCOUNT)
+SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME() AS SF_ACCOUNT;
