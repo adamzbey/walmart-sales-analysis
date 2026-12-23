@@ -14,6 +14,34 @@ Google Drive ──► S3 raw/<table>/load_date=YYYYMMDD/ ──COPY INTO──�
                                                reports/walmart_reports.py ──► 10 PNGs + HTML
 ```
 
+## Results
+
+Three of the 10 reports, covering 421,570 store-department-weeks from February 2010 to October 2012:
+
+![Average weekly sales by store, holiday and regular weeks](docs/images/01_sales_by_store_and_holiday.png)
+![Total sales by store type](docs/images/06_sales_by_store_type.png)
+![Top 10 departments by sales](docs/images/10_department_sales.png)
+
+**SCD2 in action.** Script 05 loads a corrected set of files. The old sales figure is closed, not overwritten
+(store 1, department 1, week ending 2012-10-26):
+
+| store_weekly_sales | vrsn_start_date | vrsn_end_date | is_current |
+|---|---|---|---|
+| 27,390.81 | first load | second load | false |
+| 28,500.00 | second load | 9999-12-31 | true |
+
+The charts were built after that corrected load, with `scripts/local_test.sh`.
+
+## Source data
+
+Script 01 downloads these from the course's shared Google Drive folder. Each covers 45 stores.
+
+| File | Rows | What it holds |
+|---|---|---|
+| [department.csv](https://drive.google.com/file/d/13_RBtW9XOv2UeECxNpywmRkohO7lJio-/view) | 421,570 | weekly sales per store and department, with a holiday flag |
+| [stores.csv](https://drive.google.com/file/d/1CNZs_Dqtyk36br7fXLx4xjLhqTC0f079/view) | 45 | store type (A/B/C) and size in square feet |
+| [fact.csv](https://drive.google.com/file/d/1cwwWDQbywjJFr7K3jF29w9Cy1H2NV3qa/view) | 8,190 | weekly temperature, fuel price, CPI, unemployment and markdowns per store |
+
 ## Run it (AWS CloudShell, ~30 minutes)
 
 You need an AWS account and a Snowflake account (a free trial on AWS us-east-1 works).
@@ -32,7 +60,7 @@ bash 06_reports.sh           # 10 reports → reports/walmart_reports.zip
 bash cleanup.sh              # delete AWS resources; prints SQL to drop the Snowflake side
 ```
 
-No cloud? `bash scripts/local_test.sh` runs the same dbt models on DuckDB (put the 3 CSVs in `data/`).
+No cloud? `bash scripts/local_test.sh` runs the same dbt models on DuckDB (download the 3 CSVs above into `data/` first).
 
 ## The model
 
@@ -56,4 +84,5 @@ scripts/   numbered setup scripts, sf.py (Snowflake runner), make_changes.py (SC
 sql/       00 admin setup (Snowsight), 01 bronze load, 02–03 checks, 99 cleanup
 dbt/       dbt project (profiles.yml has snowflake + local duckdb targets)
 reports/   walmart_reports.py — the 10 required reports
+docs/      chart images used in this README
 ```

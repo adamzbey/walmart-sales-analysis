@@ -4,6 +4,12 @@ set -euo pipefail
 cd "$(dirname "$0")"; source config.sh
 [ "$SF_ACCOUNT" = "CHANGE_ME" ] && { echo "Set SF_ACCOUNT first: export SF_ACCOUNT=<orgname-accountname>"; exit 1; }
 
+# The load empties each bronze table first, so make sure the new files are really there.
+for t in department stores fact; do
+  aws s3api head-object --bucket "$BUCKET" --key "raw/$t/load_date=$LOAD_DATE/$t.csv" >/dev/null 2>&1 || {
+    echo "No $t.csv in S3 for load_date=$LOAD_DATE. Run 01_setup_s3.sh, or export LOAD_DATE=<YYYYMMDD> of an earlier drop."; exit 1; }
+done
+
 echo "== reading the storage integration from Snowflake"
 mapfile -t INT < <(python3 sf.py integration)
 SF_IAM_USER="${INT[0]}"; SF_EXT_ID="${INT[1]}"

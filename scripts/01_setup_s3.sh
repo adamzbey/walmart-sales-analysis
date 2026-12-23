@@ -2,6 +2,7 @@
 # Step 1: create the S3 landing bucket and drop the three source CSVs into it.
 # Plays the "other team drops files into S3" role from the project brief.
 set -euo pipefail
+export LOAD_DATE="${LOAD_DATE:-$(date +%Y%m%d)}"   # a new drop is dated today
 cd "$(dirname "$0")"; source config.sh
 
 echo "== bucket: s3://$BUCKET"
@@ -29,5 +30,6 @@ echo "== uploading to s3://$BUCKET/raw/<table>/load_date=$LOAD_DATE/"
 for t in department stores fact; do
   aws s3 cp "$REPO_DIR/data/$t.csv" "s3://$BUCKET/raw/$t/load_date=$LOAD_DATE/$t.csv" --only-show-errors
 done
+echo "$LOAD_DATE" > "$LOAD_DATE_FILE"   # scripts 03 and 05 read this
 aws s3 ls "s3://$BUCKET/raw/" --recursive --human-readable
 echo "== done"

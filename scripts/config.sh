@@ -16,13 +16,16 @@ export SF_WAREHOUSE="WALMART_WH"
 export SF_DATABASE="WALMART_DB"
 export SF_KEY_PATH="$HOME/.ssh/walmart_svc_rsa_key.p8"
 
-# The four source files live in the DEA Drive folder (shared by link).
+# The three source files live in the DEA Drive folder (shared by link).
 # id                                   name
 export DRIVE_FILES="13_RBtW9XOv2UeECxNpywmRkohO7lJio- department.csv
 1CNZs_Dqtyk36br7fXLx4xjLhqTC0f079 stores.csv
 1cwwWDQbywjJFr7K3jF29w9Cy1H2NV3qa fact.csv"
 
 export PYTHONWARNINGS="ignore::FutureWarning"   # quiet a Snowflake connector notice
-export LOAD_DATE="${LOAD_DATE:-$(date +%Y%m%d)}"
 export REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Script 01 saves the date of its S3 drop, so later scripts find it even on another day.
+export LOAD_DATE_FILE="$REPO_DIR/data/load_date.txt"
+export LOAD_DATE="${LOAD_DATE:-$(cat "$LOAD_DATE_FILE" 2>/dev/null || date +%Y%m%d)}"
 export DBT_PROFILES_DIR="$REPO_DIR/dbt"

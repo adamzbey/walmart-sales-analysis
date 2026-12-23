@@ -1,5 +1,5 @@
 -- SCD1 (upsert): one row per store + department. stores.csv has no department, so the
--- department list comes from department.csv (the join the requirement video calls out).
+-- department list comes from department.csv, joined on store.
 {{ config(
     materialized='incremental',
     unique_key=['store_id', 'dept_id'],

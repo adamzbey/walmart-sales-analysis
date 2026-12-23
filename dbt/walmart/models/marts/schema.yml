@@ -17,7 +17,7 @@ models:
   - name: walmart_store_dim
     description: SCD1 store dimension - one row per store and department.
     data_tests:
-      - dbt_utils_free_unique_combination:
+      - unique_combination:
           arguments: {columns: [store_id, dept_id]}
     columns:
       - name: store_id

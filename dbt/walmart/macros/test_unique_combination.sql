@@ -1,5 +1,5 @@
 {# Same as dbt_utils.unique_combination_of_columns, without needing the package. #}
-{% test dbt_utils_free_unique_combination(model, columns) %}
+{% test unique_combination(model, columns) %}
 select {{ columns | join(', ') }}, count(*) as n
 from {{ model }}
 group by {{ columns | join(', ') }}
