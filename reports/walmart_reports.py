@@ -155,7 +155,7 @@ def r04_type_month(df):
     ax.set_xticks(range(1, 13), ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
                                  "Nov", "Dec"])
     style(ax, "4. Weekly sales by store type and month",
-          "Total sales by calendar month, all years combined. Nov and Dec have only 2 years of data.")
+          "Total sales by calendar month, all years combined. Jan, Nov and Dec have only 2 years of data.")
     ax.legend(frameon=False)
     return save(fig, "04_sales_by_store_type_and_month")
 
